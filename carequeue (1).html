@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareQueue | OPD Booking</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f6fa;color:#19334a;line-height:1.45}
+header{background:#123b60;color:white;padding:28px 18px;text-align:center}
+header h1{margin:0;font-size:32px}
+header p{color:#d6eafa;margin:6px 0 0}
+main{max-width:880px;margin:25px auto;padding:15px}
+.notice{background:#fff2cf;border-left:4px solid #e0a800;padding:13px 15px;border-radius:10px;font-size:13.5px}
+h2{color:#123b60;margin-top:28px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:white;padding:18px;border-radius:12px;box-shadow:0 3px 12px #0001;border:2px solid transparent;transition:border-color 0.2s,transform 0.2s}
+.card.selected{border-color:#087eaa;transform:translateY(-2px)}
+.card h3{margin:0 0 6px}
+.card p{margin:0 0 10px;color:#4a657d;font-size:14px}
+.badge{display:inline-block;background:#e6f4fa;color:#087eaa;font-size:12px;font-weight:bold;padding:4px 8px;border-radius:6px;margin-bottom:10px}
+.badge-confirmed{background:#d4f5e5;color:#087b65}
+button{background:#087eaa;color:white;border:0;padding:11px 15px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:14px}
+button:hover{background:#066588}
+.btn-secondary{background:#e6eff5;color:#19334a}
+.btn-secondary:hover{background:#d4e3ed}
+.btn-danger{background:#fde8e8;color:#b42318;padding:6px 10px;font-size:12px}
+.btn-danger:hover{background:#fbd5d5}
+.card button{width:100%;margin-top:6px}
+form{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 12px #0001}
+label{display:block;margin-top:14px;font-weight:bold;font-size:14px}
+input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #ccd8e0;border-radius:8px;font-size:15px;background:white}
+input:focus,select:focus{outline:none;border-color:#087eaa}
+.submit{width:100%;margin-top:20px;font-size:15px}
+#result{display:none;background:#e2f7ed;border:2px solid #087b65;padding:20px;margin-top:22px;border-radius:12px}
+#result h2{margin-top:0;color:#087b65;display:flex;align-items:center;gap:8px}
+.token{font-size:34px;font-weight:bold;color:#087b65;letter-spacing:1px;margin:8px 0}
+.receipt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;background:white;padding:12px;border-radius:8px;margin:12px 0;font-size:14px}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.doctor-meta{font-size:13px;color:#4a657d;margin-bottom:10px}
+.doctor-phone{display:inline-block;color:#087eaa;font-weight:bold;text-decoration:none;margin-bottom:10px;font-size:14px}
+.doctor-phone:hover{text-decoration:underline}
+.appt-item{background:white;padding:14px 16px;border-radius:10px;box-shadow:0 2px 8px #0001;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:4px solid #087b65}
+.appt-info strong{color:#087b65;font-size:16px}
+.appt-sub{font-size:13.5px;color:#4a657d;margin-top:3px}
+footer{text-align:center;background:#123b60;color:white;padding:18px;margin-top:35px;font-size:14px}
+@media(max-width:520px){header h1{font-size:27px}main{margin:12px auto;padding:12px}form{padding:17px}}
+@media print{
+  header,.notice,.grid,form>label,form>input,form>select,.submit,#confirmedSection,footer,.result-actions{display:none!important}
+  body,main,form{background:white;margin:0;padding:0;box-shadow:none}
+  #result{display:block!important}
+}
+</style>
+</head>
+<body>
+<header><h1>🏥 CareQueue</h1><p>Online OPD Appointment Token Booking</p><p style="margin-top:8px;font-size:13px;color:#d6eafa">Owned by GOLDYY</p></header>
+<main>
+<div class="notice"><strong>Student Project Demo:</strong> All hospitals, doctors, and appointment confirmations are simulated for demonstration purposes.</div>
+<h2>1. Choose Your Hospital</h2>
+<div class="grid" id="hospitalCards">
+<div class="card" data-hospital="CityCare Hospital"><h3>🏥 CityCare Hospital</h3><p>General Medicine &amp; Pediatrics</p><div class="doctor-meta">Doctors: Dr. Shair, Dr. Meera</div><button type="button" onclick="selectHospital('CityCare Hospital')">Select Hospital</button></div>
+<div class="card" data-hospital="GreenCross Clinic"><h3>🩺 GreenCross Clinic</h3><p>Family Healthcare &amp; Cardiology</p><div class="doctor-meta">Doctors: Dr. Noor, Dr. Arjun</div><button type="button" onclick="selectHospital('GreenCross Clinic')">Select Hospital</button></div>
+<div class="card" data-hospital="People's Health Centre"><h3>➕ People's Health Centre</h3><p>Outpatient &amp; General Care</p><div class="doctor-meta">Doctors: Dr. Shair, Dr. Noor</div><button type="button" onclick="selectHospital('People\\'s Health Centre')">Select Hospital</button></div>
+</div>
+<h2>2. Available Doctors</h2><div class="grid" id="doctorCards"></div>
+<h2>3. Book &amp; Confirm OPD Appointment</h2>
+<form id="booking">
+<label for="hospital">Hospital</label><select id="hospital" required><option value="">Select Hospital</option><option value="CityCare Hospital">CityCare Hospital</option><option value="GreenCross Clinic">GreenCross Clinic</option><option value="People's Health Centre">People's Health Centre</option></select>
+<label for="doctor">Select Doctor</label><select id="doctor" required><option value="">Select Doctor</option></select>
+<label for="name">Patient Name</label><input id="name" type="text" required placeholder="Enter patient's full name">
+<label for="mobile">Mobile Number</label><input id="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10-digit mobile number">
+<label for="date">Appointment Date</label><input id="date" type="date" required>
+<label for="time">Appointment Time</label><select id="time" required><option value="">Select Time Slot</option><option value="9:00 AM - 10:00 AM">9:00 AM - 10:00 AM</option><option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option><option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option><option value="2:00 PM - 3:00 PM">2:00 PM - 3:00 PM</option><option value="3:00 PM - 4:00 PM">3:00 PM - 4:00 PM</option></select>
+<button class="submit" type="submit">Confirm Appointment &amp; Generate Token</button>
+<div id="result" aria-live="polite"><h2>✅ Appointment Confirmed!</h2><span class="badge badge-confirmed">STATUS: CONFIRMED</span><div class="token" id="token"></div><div class="receipt-grid" id="details"></div><small>Please arrive 10 minutes before your scheduled slot with this token number.</small><div class="result-actions"><button type="button" onclick="window.print()">Print Confirmation Slip</button><button type="button" class="btn-secondary" onclick="resetForm()">Book Another Appointment</button></div></div>
+</form>
+<div id="confirmedSection"><h2>Confirmed Appointments (<span id="apptCount">0</span>)</h2><div id="confirmedList"></div></div>
+</main>
+<footer>CareQueue | Innovation &amp; Design Thinking Project<br>Online OPD Appointment System<br><small>Owned by GOLDYY · © 2026 CareQueue</small></footer>
+<script>
+const DOCTORS=[
+{name:"Dr. Shair",specialty:"General Physician",hospitals:["CityCare Hospital","People's Health Centre"],phone:"+91 91106 77079",tel:"+919110677079"},
+{name:"Dr. Noor",specialty:"Family Medicine Specialist",hospitals:["GreenCross Clinic","People's Health Centre"],phone:"+91 85531 21717",tel:"+918553121717"},
+{name:"Dr. Meera",specialty:"Pediatrician",hospitals:["CityCare Hospital"],phone:"+91 98450 11223",tel:"+919845011223"},
+{name:"Dr. Arjun",specialty:"Cardiology Consultant",hospitals:["GreenCross Clinic"],phone:"+91 98450 44556",tel:"+919845044556"}
+];
+const COUNT_KEY="carequeue_token_count",APPTS_KEY="carequeue_confirmed_appts";
+let count=Number(localStorage.getItem(COUNT_KEY)||"0");
+let appointments=JSON.parse(localStorage.getItem(APPTS_KEY)||"[]");
+const dateInput=document.getElementById("date"),hospitalSelect=document.getElementById("hospital"),doctorSelect=document.getElementById("doctor"),doctorCardsContainer=document.getElementById("doctorCards"),form=document.getElementById("booking"),resultBox=document.getElementById("result");
+const today=new Date(),minDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+dateInput.min=minDate;dateInput.value=minDate;
+function renderDoctorCards(){doctorCardsContainer.innerHTML=DOCTORS.map(doc=>`<div class="card"><span class="badge">${doc.specialty}</span><h3>${doc.name}</h3><p>${doc.hospitals.join(" • ")}</p><a class="doctor-phone" href="tel:${doc.tel}">📞 ${doc.phone}</a><button type="button" onclick="bookWithDoctor('${doc.name}')">Book with ${doc.name}</button></div>`).join("")}
+function populateDoctorDropdown(selectedHospital,preselectDoctor=""){const filtered=selectedHospital?DOCTORS.filter(d=>d.hospitals.includes(selectedHospital)):DOCTORS;doctorSelect.innerHTML='<option value="">Select Doctor</option>'+filtered.map(d=>`<option value="${d.name}">${d.name} (${d.specialty})</option>`).join("");if(preselectDoctor&&filtered.some(d=>d.name===preselectDoctor))doctorSelect.value=preselectDoctor}
+function highlightHospital(name){document.querySelectorAll("#hospitalCards .card").forEach(card=>card.classList.toggle("selected",card.dataset.hospital===name))}
+function selectHospital(name){hospitalSelect.value=name;highlightHospital(name);populateDoctorDropdown(name);form.scrollIntoView({behavior:"smooth"})}
+function bookWithDoctor(name){const doc=DOCTORS.find(d=>d.name===name);if(!doc)return;const chosen=hospitalSelect.value&&doc.hospitals.includes(hospitalSelect.value)?hospitalSelect.value:doc.hospitals[0];hospitalSelect.value=chosen;highlightHospital(chosen);populateDoctorDropdown(chosen,name);form.scrollIntoView({behavior:"smooth"})}
+hospitalSelect.addEventListener("change",()=>{const current=doctorSelect.value;highlightHospital(hospitalSelect.value);populateDoctorDropdown(hospitalSelect.value,current)});
+function renderConfirmedAppointments(){const list=document.getElementById("confirmedList");document.getElementById("apptCount").textContent=appointments.length;if(!appointments.length){list.innerHTML='<div class="card"><p style="margin:0">No confirmed appointments yet. Fill out the form above to book a token.</p></div>';return}list.innerHTML=appointments.map((a,i)=>`<div class="appt-item"><div class="appt-info"><strong>${a.token}</strong> — ${escapeHtml(a.patient)} (${escapeHtml(a.mobile)})<div class="appt-sub">🏥 ${escapeHtml(a.hospital)} | 👨‍⚕️ ${escapeHtml(a.doctor)} | 📅 ${escapeHtml(a.date)} at ${escapeHtml(a.time)}</div></div><div><span class="badge badge-confirmed" style="margin:0 8px 0 0">Confirmed</span><button type="button" class="btn-danger" onclick="cancelAppointment(${i})">Cancel</button></div></div>`).join("")}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function cancelAppointment(i){appointments.splice(i,1);localStorage.setItem(APPTS_KEY,JSON.stringify(appointments));renderConfirmedAppointments()}
+form.addEventListener("submit",e=>{e.preventDefault();if(dateInput.value<minDate){alert("Please select today or a future date.");return}const hospital=hospitalSelect.value,doctor=doctorSelect.value,patient=document.getElementById("name").value.trim(),mobile=document.getElementById("mobile").value.trim(),date=dateInput.value,time=document.getElementById("time").value;if(!DOCTORS.some(d=>d.name===doctor&&d.hospitals.includes(hospital))){alert("Please choose a doctor available at the selected hospital.");return}if(appointments.some(a=>a.hospital===hospital&&a.doctor===doctor&&a.date===date&&a.time===time)){alert(`${doctor} is already booked for ${time} on ${date} at ${hospital}. Please choose another time slot.`);return}count++;localStorage.setItem(COUNT_KEY,String(count));const token="CQ-"+String(count).padStart(3,"0");const booking={token,hospital,doctor,patient,mobile,date,time,status:"Confirmed"};appointments.unshift(booking);localStorage.setItem(APPTS_KEY,JSON.stringify(appointments));document.getElementById("token").textContent=token;document.getElementById("details").innerHTML=`<div><strong>Patient:</strong> ${escapeHtml(patient)}</div><div><strong>Mobile:</strong> ${escapeHtml(mobile)}</div><div><strong>Hospital:</strong> ${escapeHtml(hospital)}</div><div><strong>Doctor:</strong> ${escapeHtml(doctor)}</div><div><strong>Date:</strong> ${escapeHtml(date)}</div><div><strong>Time Slot:</strong> ${escapeHtml(time)}</div>`;resultBox.style.display="block";renderConfirmedAppointments();resultBox.scrollIntoView({behavior:"smooth",block:"nearest"})});
+function resetForm(){form.reset();dateInput.value=minDate;highlightHospital("");populateDoctorDropdown("");resultBox.style.display="none"}
+renderDoctorCards();populateDoctorDropdown("");renderConfirmedAppointments();
+</script>
+</body>
+</html>
